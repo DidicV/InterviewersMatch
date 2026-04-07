@@ -1,0 +1,43 @@
+﻿@page "/stacks"
+@inject ITechStackRepository TechStackRepository
+@using InterviewersMatch.Models;
+@using InterviewersMatch.Repository.Interfaces;
+
+<h3>Tech Stack</h3>
+
+
+@if (techStacks == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Name</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var stack in techStacks)
+            {
+                <tr>
+                    <td>@stack.Id</td>
+                    <td>@stack.Name</td>
+
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code 
+{
+    private IEnumerable<Models.TechStack>? techStacks;
+
+    protected override async Task OnInitializedAsync()
+    {
+        techStacks = await TechStackRepository.GetTechStacks();
+    }
+}

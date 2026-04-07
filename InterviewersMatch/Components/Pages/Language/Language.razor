@@ -1,0 +1,42 @@
+﻿@page "/languages"
+@inject ILanguageRepository LanguageRepository
+@using InterviewersMatch.Models;
+@using InterviewersMatch.Repository.Interfaces;
+
+<h3>Languages</h3>
+
+@if (languages == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Name</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var language in languages)
+            {
+                <tr>
+                    <td>@language.Id</td>
+                    <td>@language.Name</td>
+
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code
+{
+    private IEnumerable<Models.Language>? languages;
+
+    protected override async Task OnInitializedAsync()
+    {
+        languages = await LanguageRepository.GetLanguages();
+    }
+}

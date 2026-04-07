@@ -1,0 +1,39 @@
+﻿@page "/addstack"
+@inject ITechStackRepository TechStackRepository
+@using InterviewersMatch.Models;
+@using InterviewersMatch.Repository.Interfaces;
+
+<h3>Add Tech Stack</h3>
+
+<EditForm Model="@stackModel" OnValidSubmit="@HandleSubmit" FormName="StackForm">
+
+    <div class="form-group">
+        <label>Name:</label>
+        <InputText @bind-Value="stackModel.Name" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Send Message</button>
+
+</EditForm>
+
+@code 
+{
+    [SupplyParameterFromForm]
+    private StackModel stackModel { get; set; } = new();
+
+    private async Task HandleSubmit()
+    {
+
+        var stack = new Models.TechStack
+        {
+            Name = stackModel.Name.Trim()
+        };
+
+        await TechStackRepository.CreateTechStack(stack);
+    }
+
+    public class StackModel
+    {
+        public string Name { get; set; } = string.Empty;
+    }
+}

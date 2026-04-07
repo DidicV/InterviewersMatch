@@ -1,0 +1,38 @@
+﻿@page "/addlanguage"
+@inject ILanguageRepository LanguageRepository
+@using InterviewersMatch.Models;
+@using InterviewersMatch.Repository.Interfaces;
+
+<h3>Add Language</h3>
+
+<EditForm Model="@languageModel" OnValidSubmit="@HandleSubmit" FormName="LanguageForm">
+
+    <div class="form-group">
+        <label>Name:</label>
+        <InputText @bind-Value="languageModel.Name" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Send Message</button>
+
+</EditForm>
+
+@code
+{
+    [SupplyParameterFromForm]
+    private LanguageModel languageModel { get; set; } = new();
+
+    private async Task HandleSubmit()
+    {
+        var language = new Models.Language
+        {
+            Name = languageModel.Name.Trim()
+        };
+
+        await LanguageRepository.CreateLanguage(language);
+    }
+
+    public class LanguageModel
+    {
+        public string Name { get; set; } = string.Empty;
+    }
+}
