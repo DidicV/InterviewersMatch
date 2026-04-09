@@ -159,6 +159,18 @@
                             End = DateTime.Today.AddDays(2).AddHours(10)
                         }
                     }
+                },
+                                new User
+                {
+                    Name = "Dan",
+                    AvailableSlots = new List<TimeSlot>
+                    {
+                        new TimeSlot
+                        {
+                            Start = DateTime.Today.AddDays(6).AddHours(9),
+                            End = DateTime.Today.AddDays(6).AddHours(15)
+                        }
+                    }
                 }
             };
         }
