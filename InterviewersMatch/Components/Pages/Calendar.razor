@@ -1,0 +1,178 @@
+﻿@page "/calendar"
+
+<div class="gantt-container">
+    <div class="gantt-content" style="@($"width:{ContentWidth}px")">
+        <!-- HEADER -->
+        <div class="time-header">
+            <div class="user-label header-cell top-left-sticky">User</div>
+
+            <div class="timeline-header" style="@($"width:{TimelineWidth}px")">
+                <div class="date-row">
+                    @foreach (var day in WorkingDaysList)
+                    {
+                        <div class="date-cell" style="@($"width:{DayWidth}px")">
+                            @day.ToString("dd MMM")
+                            <br />
+                            @day.DayOfWeek
+                        </div>
+                    }
+                </div>
+
+                <div class="hour-row">
+                    @foreach (var day in WorkingDaysList)
+                    {
+                        for (int h = StartHour; h < EndHour; h++)
+                        {
+                            <div class="hour" style="@($"width:{HourWidth}px")">
+                                @($"{h:00}:00")
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- USERS -->
+        @foreach (var user in Users)
+        {
+            <div class="gantt-row">
+                <div class="user-label">
+                    @user.Name
+                </div>
+
+                <div class="timeline" style="@($"width:{TimelineWidth}px")">
+                    @foreach (var slot in user.AvailableSlots)
+                    {
+                        if (IsWorkingDay(slot.Start.Date))
+                        {
+                            <div class="slot"
+                                 style="@($"left:{GetLeft(slot)}px; width:{GetWidth(slot)}px;")">
+                                @slot.Start.ToString("HH:mm")
+                                <br />
+                                @slot.End.ToString("HH:mm")
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public List<User> Users { get; set; } = new();
+
+    private const int UserColumnWidth = 140;
+    private const int PixelsPerMinute = 1;
+    private const int StartHour = 8;
+    private const int EndHour = 18;
+
+    private DateTime Start = DateTime.Today;
+    private DateTime End = DateTime.Today.AddDays(28);
+
+    private int MinutesPerDay => (EndHour - StartHour) * 60;
+    private int HourWidth => 60 * PixelsPerMinute;
+    private int DayWidth => MinutesPerDay * PixelsPerMinute;
+
+    private List<DateTime> WorkingDaysList => Enumerable
+        .Range(0, (End - Start).Days)
+        .Select(i => Start.AddDays(i).Date)
+        .Where(IsWorkingDay)
+        .ToList();
+
+    private int TimelineWidth => WorkingDaysList.Count * DayWidth;
+    private int ContentWidth => UserColumnWidth + TimelineWidth;
+
+    private static bool IsWorkingDay(DateTime date) =>
+        date.DayOfWeek != DayOfWeek.Saturday &&
+        date.DayOfWeek != DayOfWeek.Sunday;
+
+    private int GetWorkingDayIndex(DateTime date)
+    {
+        var day = date.Date;
+        return WorkingDaysList.FindIndex(d => d == day);
+    }
+
+    private int GetLeft(TimeSlot slot)
+    {
+        var dayIndex = GetWorkingDayIndex(slot.Start.Date);
+        if (dayIndex < 0)
+            return 0;
+
+        var slotMinutes = slot.Start.Hour * 60 + slot.Start.Minute;
+        var startMinutes = StartHour * 60;
+        var minutesFromStartOfDay = Math.Max(0, slotMinutes - startMinutes);
+
+        return dayIndex * DayWidth + minutesFromStartOfDay * PixelsPerMinute;
+    }
+
+    private int GetWidth(TimeSlot slot)
+    {
+        var startMinutes = Math.Max(slot.Start.Hour * 60 + slot.Start.Minute, StartHour * 60);
+        var endMinutes = Math.Min(slot.End.AddHours(1).Hour * 60 + slot.End.Minute, EndHour * 60);
+        var duration = Math.Max(0, endMinutes - startMinutes);
+
+        return duration * PixelsPerMinute;
+    }
+
+    protected override void OnInitialized()
+    {
+        if (!Users.Any())
+        {
+            Users = new List<User>
+            {
+                new User
+                {
+                    Name = "Victor",
+                    AvailableSlots = new List<TimeSlot>
+                    {
+                        new TimeSlot
+                        {
+                            Start = DateTime.Today.AddHours(9),
+                            End = DateTime.Today.AddHours(10)
+                        },
+                        new TimeSlot
+                        {
+                            Start = DateTime.Today.AddHours(14),
+                            End = DateTime.Today.AddHours(17)
+                        },
+                        new TimeSlot
+                        {
+                            Start = DateTime.Today.AddDays(1).AddHours(14),
+                            End = DateTime.Today.AddDays(1).AddHours(16)
+                        }
+                    }
+                },
+                new User
+                {
+                    Name = "Mihail",
+                    AvailableSlots = new List<TimeSlot>
+                    {
+                        new TimeSlot
+                        {
+                            Start = DateTime.Today.AddHours(10),
+                            End = DateTime.Today.AddHours(16)
+                        },
+                        new TimeSlot
+                        {
+                            Start = DateTime.Today.AddDays(2).AddHours(8),
+                            End = DateTime.Today.AddDays(2).AddHours(10)
+                        }
+                    }
+                }
+            };
+        }
+    }
+
+    public class User
+    {
+        public string Name { get; set; } = "";
+        public List<TimeSlot> AvailableSlots { get; set; } = new();
+    }
+
+    public class TimeSlot
+    {
+        public DateTime Start { get; set; }
+        public DateTime End { get; set; }
+    }
+}

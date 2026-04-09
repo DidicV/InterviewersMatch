@@ -1,0 +1,108 @@
+﻿.gantt-container {
+    height: 400px;
+    overflow: auto;
+    border: 1px solid #ccc;
+    background-color: #fff;
+    position: relative;
+}
+
+.gantt-content {
+    position: relative;
+    display: inline-block; /* important: width only as wide as content */
+}
+
+.time-header {
+    display: flex;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: white;
+    border-bottom: 1px solid #ddd;
+}
+
+.timeline-header {
+    display: flex;
+    flex-direction: column;
+}
+
+.gantt-row {
+    display: flex;
+    border-bottom: 1px solid #eee;
+}
+
+.user-label {
+    width: 140px;
+    min-width: 140px;
+    max-width: 140px;
+    padding: 8px;
+    background: #f8f8f8;
+    border-right: 1px solid #ddd;
+    position: sticky;
+    left: 0;
+    z-index: 10;
+    box-sizing: border-box;
+}
+
+.header-cell {
+    font-weight: bold;
+    background: #f0f0f0;
+}
+
+.top-left-sticky {
+    z-index: 30;
+}
+
+.timeline {
+    position: relative;
+    height: 50px;
+    box-sizing: border-box;
+    background: repeating-linear-gradient( to right, #fafafa, #fafafa 59px, #eaeaea 60px );
+}
+
+.date-row {
+    display: flex;
+    border-bottom: 1px solid #ddd;
+}
+
+.date-cell {
+    text-align: center;
+    font-weight: bold;
+    background: #f0f0f0;
+    border-left: 1px solid #ddd;
+    padding: 4px;
+    box-sizing: border-box;
+}
+
+.hour-row {
+    display: flex;
+}
+
+.hour {
+    text-align: center;
+    font-size: 10px;
+    border-left: 1px solid #eee;
+    padding: 4px 0;
+    background: #fafafa;
+    box-sizing: border-box;
+}
+
+.slot {
+    position: absolute;
+    top: 10px;
+    height: 30px;
+    background-color: #4CAF50;
+    color: white;
+    border-radius: 6px;
+    padding: 2px 6px;
+    font-size: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    transition: 0.2s;
+    box-sizing: border-box;
+}
+
+    .slot:hover {
+        background-color: #388E3C;
+    }
