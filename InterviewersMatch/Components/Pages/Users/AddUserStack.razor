@@ -1,0 +1,169 @@
+﻿@page "/userstack"
+@using InterviewersMatch.Models.Enums
+@using InterviewersMatch.Repository.Interfaces
+@rendermode InteractiveServer
+@inject ILanguageRepository LanguageRepository
+@inject IUserRepository UserRepository
+@inject AuthenticationStateProvider AuthStateProvider
+
+<h3>Add User Stack</h3>
+
+
+@if (isLoading)
+{
+    <p>Loading...</p>
+}
+else if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+else
+{
+
+    <EditForm Model="@model" OnValidSubmit="@HandleSubmit">
+
+
+        <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.Center" Gap="0.5rem" class="rz-p-sm-12">
+            <RadzenLabel Text="Select Values" Component="DropDownMultipleChips" />
+            <RadzenDropDown @bind-Value=@model.SelectedLanguageIds Data=@languages TextProperty="@nameof(Models.Language.Name)" ValueProperty="@nameof(Models.Language.Id)" Name="DropDownMultipleChips"
+                            Multiple=true AllowClear=true Placeholder="Select products" Chips=true Style="width: 100%; max-width: 400px;" />
+        </RadzenStack>
+
+        <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.Center" Gap="0.5rem" class="rz-p-sm-12">
+            <RadzenLabel Text="Select Values" Component="DropDownMultipleChips" />
+            <RadzenDropDown @bind-Value=@model.SelectedTechStackIds Data=@techStacks TextProperty="@nameof(Models.TechStack.Name)" ValueProperty="@nameof(Models.TechStack.Id)" Name="DropDownMultipleChips"
+                            Multiple=true AllowClear=true Placeholder="Select products" Chips=true Style="width: 100%; max-width: 400px;" />
+        </RadzenStack>
+
+
+        <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.Center" Gap="0.5rem" class="rz-p-sm-12">
+            <RadzenLabel Text="Select Values" Component="DropDownMultipleChips" />
+            <RadzenDropDown @bind-Value=@selectedGradeId Data=@Grades TextProperty="@nameof(Grade.Name)" ValueProperty="@nameof(Grade.Id)" Name="DropDownMultipleChips"
+                            Multiple=false AllowClear=false Placeholder="Select products" Chips=true Style="width: 100%; max-width: 400px;" />
+        </RadzenStack>
+
+
+        <button type="submit" class="btn btn-primary">Save</button>
+
+    </EditForm>
+
+    @if (!string.IsNullOrWhiteSpace(successMessage))
+    {
+        <div class="alert alert-success mt-3">@successMessage</div>
+    }
+}
+
+@code 
+{
+
+    private class Grade
+    {
+        public int Id { get; set; }
+        public required string Name { get; set; }
+    }
+
+    private List<Grade> Grades = new()
+    {
+        new Grade { Id = 1, Name = "JT" },
+        new Grade { Id = 2, Name = "T" },
+        new Grade { Id = 3, Name = "ST" },
+        new Grade { Id = 4, Name = "E" },
+        new Grade { Id = 5, Name = "SE" }
+    };
+
+    private int selectedGradeId;
+
+    public string userId { get; set; } = string.Empty;
+
+    private List<Models.Language> languages = new();
+    private List<Models.TechStack> techStacks = new();
+
+    private UserStackFormModel model = new();
+
+    private bool isLoading = true;
+    private string? errorMessage;
+    private string? successMessage;
+
+
+
+    protected override async Task OnParametersSetAsync()
+    {
+        isLoading = true;
+        errorMessage = null;
+        successMessage = null;
+
+        try
+        {
+            var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+
+            if (user.Identity?.IsAuthenticated == true)
+            {
+                userId = user.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            }
+
+            var data = await UserRepository.GetUserStackPageDataAsync(userId);
+
+            if (data.User is null)
+            {
+                errorMessage = "User not found.";
+                return;
+            }
+
+            selectedGradeId = (int)data.User.Grade;
+
+            languages = data.AllLanguages;
+            techStacks = data.AllTechStacks;
+
+            model = new UserStackFormModel
+            {
+                UserId = data.User.Id,
+                SelectedLanguageIds = data.User.Languages
+                    .Select(x => x.LanguageId)
+                    .ToList(),
+
+                SelectedTechStackIds = data.User.TechStacks
+                    .Select(x => x.TechStackId)
+                    .ToList()
+            };
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+
+
+    private async Task HandleSubmit()
+    {
+        errorMessage = null;
+        successMessage = null;
+
+        try
+        {
+            await UserRepository.UpdateUserStackAsync(
+                model.UserId,
+                selectedGradeId,
+                model.SelectedLanguageIds.ToList(),
+                model.SelectedTechStackIds.ToList());
+
+            successMessage = "User stack updated successfully.";
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    public class UserStackFormModel
+    {
+        public string UserId { get; set; } = string.Empty;
+        public IEnumerable<int> SelectedLanguageIds { get; set; } = new List<int>();
+        public IEnumerable<int> SelectedTechStackIds { get; set; } = new List<int>();
+    }
+}
